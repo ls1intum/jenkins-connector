@@ -13,7 +13,7 @@ import de.tum.cit.aet.artemis.jenkins.connector.domain.JenkinsProject;
 @Repository
 public interface JenkinsProjectRepository extends JpaRepository<JenkinsProject, Long> {
 
-    Optional<JenkinsProject> findByProjectKey(String projectKey);
-
     Optional<JenkinsProject> findByExerciseId(Long exerciseId);
+
+    JenkinsProject save(JenkinsProject project);
 }

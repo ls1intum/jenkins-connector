@@ -17,4 +17,6 @@ public interface BuildRecordRepository extends JpaRepository<BuildRecord, Long> 
     Optional<BuildRecord> findByBuildId(UUID buildId);
 
     Optional<BuildRecord> findByParticipationIdOrderByCreatedAtDesc(Long participationId);
+
+    BuildRecord save(BuildRecord buildRecord);
 }

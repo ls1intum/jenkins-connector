@@ -1,14 +1,11 @@
 package de.tum.cit.aet.artemis.jenkins.connector.service;
 
-import java.net.URI;
 import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.client.RestTemplate;
 
 import de.tum.cit.aet.artemis.jenkins.connector.domain.BuildRecord;
 import de.tum.cit.aet.artemis.jenkins.connector.domain.JenkinsProject;
@@ -30,19 +27,13 @@ public class JenkinsBuildService {
     private final JenkinsJobService jenkinsJobService;
     private final BuildRecordRepository buildRecordRepository;
     private final JenkinsProjectRepository jenkinsProjectRepository;
-    private final RestTemplate restTemplate;
-
-    @Value("${jenkins.url}")
-    private URI jenkinsServerUri;
 
     public JenkinsBuildService(JenkinsJobService jenkinsJobService, 
                               BuildRecordRepository buildRecordRepository,
-                              JenkinsProjectRepository jenkinsProjectRepository,
-                              RestTemplate restTemplate) {
+                              JenkinsProjectRepository jenkinsProjectRepository) {
         this.jenkinsJobService = jenkinsJobService;
         this.buildRecordRepository = buildRecordRepository;
         this.jenkinsProjectRepository = jenkinsProjectRepository;
-        this.restTemplate = restTemplate;
     }
 
     /**
@@ -131,13 +122,12 @@ public class JenkinsBuildService {
         return jenkinsProjectRepository.findByExerciseId(exerciseId)
                 .orElseGet(() -> {
                     String projectKey = generateProjectKey(exerciseId);
-                    String jenkinsFolderName = projectKey;
-                    
-                    // Create folder in Jenkins
-                    jenkinsJobService.createFolder(jenkinsFolderName);
+
+                    // Create folder in Jenkins using projectKey
+                    jenkinsJobService.createFolder(projectKey);
                     
                     // Save project in database
-                    JenkinsProject project = new JenkinsProject(projectKey, exerciseId, jenkinsFolderName);
+                    JenkinsProject project = new JenkinsProject(projectKey, exerciseId, projectKey);
                     return jenkinsProjectRepository.save(project);
                 });
     }
@@ -172,11 +162,11 @@ public class JenkinsBuildService {
     private String createJobXmlConfig(BuildTriggerRequestDTO buildRequest) {
         String buildScript = buildRequest.buildScript();
         String gitUrl = buildRequest.exerciseRepository().url();
-        String commitHash = buildRequest.exerciseRepository().commitHash();
         BuildTriggerRequestDTO.ScriptType scriptType = buildRequest.getScriptType();
-        
+        String gitCredentialsKey = buildRequest.additionalProperties().get("gitCredentialsKey");
+
         String builderXml = createBuilderXml(buildScript, scriptType);
-        
+
         // Create a basic freestyle project configuration (simpler than pipeline)
         return String.format("""
             <?xml version='1.1' encoding='UTF-8'?>
@@ -190,6 +180,7 @@ public class JenkinsBuildService {
                 <userRemoteConfigs>
                   <hudson.plugins.git.UserRemoteConfig>
                     <url>%s</url>
+                    <credentialsId>%s</credentialsId>
                   </hudson.plugins.git.UserRemoteConfig>
                 </userRemoteConfigs>
                 <branches>
@@ -217,6 +208,7 @@ public class JenkinsBuildService {
             buildRequest.participationId(),
             scriptType.getValue(),
             escapeXml(gitUrl),
+            gitCredentialsKey,
             builderXml
         );
     }

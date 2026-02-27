@@ -1,6 +1,5 @@
 package de.tum.cit.aet.artemis.jenkins.connector.service;
 
-import java.io.IOException;
 import java.net.URI;
 
 import org.slf4j.Logger;
@@ -293,10 +292,6 @@ public class JenkinsJobService {
     }
 
     public static class JenkinsException extends RuntimeException {
-        public JenkinsException(String message) {
-            super(message);
-        }
-
         public JenkinsException(String message, Throwable cause) {
             super(message, cause);
         }

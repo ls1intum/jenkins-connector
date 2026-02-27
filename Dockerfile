@@ -34,10 +34,10 @@ FROM eclipse-temurin:21-jre-alpine
 RUN addgroup -S spring && adduser -S spring -G spring
 
 # Copy the built artifact from the build stage
-COPY --from=build /workspace/app/build/libs/*.jar app.jar
+COPY --from=build /workspace/app/build/libs/*.jar /app/app.jar
 
 # Change ownership of the JAR file
-RUN chown spring:spring app.jar
+RUN chown spring:spring /app/app.jar
 
 # Switch to non-root user
 USER spring:spring
