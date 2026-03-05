@@ -16,8 +16,8 @@ RUN chmod +x ./gradlew
 # Download dependencies first (better layer caching)
 RUN ./gradlew dependencies --no-daemon || true
 
-# Copy source code
-COPY jenkins-connector/src src
+# Copy source code to the path expected by Gradle sourceSets
+COPY jenkins-connector/src jenkins-connector/src
 
 # Build the application
 RUN ./gradlew clean build -x test --no-daemon

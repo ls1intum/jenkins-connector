@@ -16,12 +16,33 @@ repositories {
     mavenCentral()
 }
 
+sourceSets {
+    main {
+        java {
+            srcDirs = ['jenkins-connector/src/main/java']
+        }
+        resources {
+            srcDirs = ['jenkins-connector/src/main/resources']
+        }
+    }
+    test {
+        java {
+            srcDirs = ['jenkins-connector/src/test/java']
+        }
+        resources {
+            srcDirs = ['jenkins-connector/src/test/resources']
+        }
+    }
+}
+
 bootJar {
-    enabled = false
+    enabled = true
+    archiveClassifier = 'plain'
+    mainClass = 'de.tum.cit.aet.artemis.jenkins.connector.JenkinsConnectorApplication'
 }
 
 jar {
-    enabled = true
+    enabled = false
 }
 
 dependencies {
