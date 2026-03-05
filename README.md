@@ -137,6 +137,11 @@ docker-compose up --build
 docker build -t jenkins-connector .
 ```
 
+### Production Docker Setup
+
+The production compose setup expects PostgreSQL schema to exist.
+An initial schema is provided in `db/init/01-init-schema.sql` and is mounted to PostgreSQL at startup.
+
 ### Running Tests
 
 ```bash
